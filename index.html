@@ -146,6 +146,10 @@ html[lang=ko] .frame-0 h1{font-size:clamp(2.5rem,4.55vw,5.2rem);word-break:keep-
 }
 
 
+/* Visit counter */
+.fine .tally{display:flex;flex-wrap:wrap;gap:4px 18px;min-height:24px}.fine .tally:empty{display:none}.fine .tally span{margin:0;width:auto;font-size:.875rem}.tally b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.fine .tally{width:100%;margin:6px 0}}
+@media print{.tally{display:none!important}}
 /* Bylaws and social links */
 .rules{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:start;border-top:1px solid var(--line);padding-block:44px 100px}
 .rules aside{position:sticky;top:28px;display:grid;gap:22px;justify-items:start}.rules aside nav{display:grid;width:100%}
@@ -196,6 +200,10 @@ const bylawsEn=[["Name and purpose", "The association is named 대한예술의�
 const bylawsFile='kama-bylaws.pdf';
 /* 출처: 제5회 학술대회 포스터(@kamaadmin). 주소를 바꾸면 첫 화면, 하단, 모바일 메뉴에 함께 반영됩니다. */
 const instagram='https://www.instagram.com/kamaadmin/';
+/* 방문 집계: 같은 브라우저는 하루 한 번만 셉니다(한국 시간). 2026-12-24 시작. */
+const visits={base:'https://abacus.jasoncameron.dev/',space:'kama-artmed',today:null,total:null};
+/* 회원 수: null 대신 숫자를 넣으면 방문 수 옆에 표시됩니다. 예) const memberCount=15; */
+const memberCount=null;
 const groups={news:'news',event:'events',video:'tv',guide:'guides',journal:'journal'};
 const topics={joint:['관절','Joints'],posture:['연주 자세','Posture'],mind:['심리','Psychology'],voice:['발성','Voice'],rehab:['재활','Rehabilitation'],arts:['예술의학','Arts medicine']};
 const viewers={all:['공통','Everyone'],artist:['예술가','Artists'],clinical:['의료인','Clinicians']};
@@ -547,9 +555,11 @@ function View(data, en=false, offline=false){
     <nav id="mobile" hidden>${links}<div class="social">${social()}</div>${cta('join',t('회원 가입','Join KAMA'))}</nav></header>`;
  };
  const social=()=>`<a href="${channel}" ${out}>${ic('youtube',22)} ${t('유튜브','YouTube')}</a>${instagram?`<a href="${safe(instagram)}" ${out}>${ic('instagram',22)} ${t('인스타그램','Instagram')}</a>`:''}`;
+ const num=n=>Number(n).toLocaleString('en-US');
+ const tally=()=>[visits.total===null?'':`${t('오늘 방문','Visits today')} <b>${num(visits.today)}</b>`,visits.total===null?'':`${t('전체 방문','Total visits')} <b>${num(visits.total)}</b>`,memberCount===null?'':`${t('회원','Members')} <b>${num(memberCount)}${t('명','')}</b>`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  const footer=()=>`<footer><div class="wrap bottom"><div>${brand}<p>${t('대한재활의학회 유관학회','Affiliated with the Korean Academy of Rehabilitation Medicine')}</p></div>
   <div class="footerlinks"><a href="#join">${t('회원 가입','Membership')}</a><a href="mailto:${mail}">${t('사무국 문의','Contact')} · ${mail}</a>${social()}</div></div>
-  <div class="wrap fine"><span>© Korean Arts Medicine Association</span>${data.review?`<a href="#review" class="boardLink" data-act="opinion">${t('홈페이지 이용 의견','Website feedback')}</a>`:''}<a href="#info">${t('사이트 이용 안내','Using this site')}</a>${offline?'':'<a href="/admin">'+t('관리자','Admin')+'</a>'}</div></footer>`;
+  <div class="wrap fine"><span>© Korean Arts Medicine Association</span><div class="tally">${tally()}</div>${data.review?`<a href="#review" class="boardLink" data-act="opinion">${t('홈페이지 이용 의견','Website feedback')}</a>`:''}<a href="#info">${t('사이트 이용 안내','Using this site')}</a>${offline?'':'<a href="/admin">'+t('관리자','Admin')+'</a>'}</div></footer>`;
  const heads=['dance','recital','concert'];
  const heroLabels=[t('무대 조명 아래 춤추는 무용수','Dancer in stage light'),t('바이올린 독주자','Violin soloist'),t('그랜드 피아노를 연주하는 피아니스트','Pianist in recital')];
  const slides=[
@@ -668,10 +678,10 @@ function View(data, en=false, offline=false){
  :bylaws.map(([c,arts],i)=>`<section id="chapter-${i}" tabindex="-1"><h2>${safe(c)}</h2>${arts.map(([a,ps])=>`<h3>${safe(a)}</h3>${ps.map(p=>{const m=p.match(/^(\d+\))\s*([\s\S]*)$/);return m?`<p class="item"><span>${m[1]}</span><span>${safe(m[2])}</span></p>`:`<p>${safe(p)}</p>`}).join('')}`).join('')}</section>`).join('')}</div></section>`;
  const info=()=>banner(t('사이트 이용 안내','Using this site'),'KAMA')+`<article class="wrap article"><div class="prose">
  <p>${t('학술 영상과 교육 자료는 예술가의 건강에 관한 일반적인 정보를 제공합니다. 개별 증상의 진단과 치료는 의료진과 상의하시기 바랍니다.','Lectures and educational resources are for general information. Consult a clinician for individual diagnosis or treatment.')}</p>
- <p>${t('공개 강연과 공연 영상은 YouTube에서, 회원용 PDF는 Google Drive에서 제공합니다. 입회 신청은 Google 설문지로 받습니다. 각 서비스를 이용할 때는 해당 서비스의 개인정보 처리방침이 적용됩니다.','YouTube hosts lectures and performance videos. KAMA uses Google Drive for members’ PDFs and Google Forms for membership applications. Each service has its own privacy policy.')}</p>
+ <p>${t('공개 강연과 공연 영상은 YouTube에서, 회원용 PDF는 Google Drive에서 제공합니다. 입회 신청은 Google 설문지로 받습니다. 방문 수는 외부 집계 서비스 Abacus로 셉니다. 같은 브라우저는 하루에 한 번만 세며, 이를 위해 방문 날짜를 이용자의 브라우저에 저장합니다. 각 서비스를 이용할 때는 해당 서비스의 개인정보 처리방침이 적용됩니다.','YouTube hosts lectures and performance videos. KAMA uses Google Drive for members’ PDFs and Google Forms for membership applications. Visits are counted with Abacus, an external counting service, once per browser per day; the date of your visit is stored in your browser for this purpose. Each service has its own privacy policy.')}</p>
  <p>${t('첫 화면의 무용과 바이올린·피아노 연주 장면은 학회의 활동 분야를 소개하기 위해 인공지능으로 제작한 이미지입니다.','The homepage uses AI-generated images of dance, violin and piano performances to illustrate KAMA’s work.')}</p>
  <p>${t('자료 이용과 정정 문의','For permissions and corrections')} · <a href="mailto:${mail}">${mail}</a></p></div></article>`;
- return {t,f,val,label,brand,header,footer,home,heroText,heroLabels,videoGrid,videos,item,linked,relatedLink,hasProgram,programLinks,concertPage,concertTitle,leads,banner,detail,baseTitle,jump,newsTag,pages:{home,about,bylaws:rules,events:eventIndex,performances:concertPage,news:newsIndex,journal,guides:guidePage,join,info,...(data.review?{review}:{})}};
+ return {t,f,val,label,brand,header,footer,tally,home,heroText,heroLabels,videoGrid,videos,item,linked,relatedLink,hasProgram,programLinks,concertPage,concertTitle,leads,banner,detail,baseTitle,jump,newsTag,pages:{home,about,bylaws:rules,events:eventIndex,performances:concertPage,news:newsIndex,journal,guides:guidePage,join,info,...(data.review?{review}:{})}};
 }
 
 
@@ -874,6 +884,24 @@ function pageView(data,en,route='home',offline=false,filters={}){
  window.addEventListener('hashchange',()=>render());
  window.addEventListener('pageshow',e=>{if(e.persisted&&!offline)location.reload()});
  render(false,true);
+ async function countVisit(){
+   if(location.protocol!=='https:'||navigator.webdriver)return;
+   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+   let seen=false;try{seen=localStorage.getItem('kama-visit')===day}catch{}
+   const read=async(mode,key)=>{
+     const r=await fetch(visits.base+mode+'/'+visits.space+'/'+key,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+     if(r.status===404)return 0;if(!r.ok)throw Error(r.status);
+     return (await r.json()).value;
+   };
+   const mode=seen?'get':'hit';
+   if(!seen)try{localStorage.setItem('kama-visit',day)}catch{}
+   try{
+     const [today,total]=await Promise.all([read(mode,'day-'+day),read(mode,'total')]);
+     Object.assign(visits,{today,total});
+     const el=$('.tally');if(el)el.innerHTML=v.tally();
+   }catch{}
+ }
+ countVisit();
 })();
 
 </script></body></html>
