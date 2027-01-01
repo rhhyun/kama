@@ -599,7 +599,7 @@ function View(data, en=false, offline=false){
  <p>${t('대한예술의학회는 2023년 8월 4일 재활의학과 의사들을 중심으로 창립되었습니다. 의료인과 예술가, 연구자, 교육자가 함께 예술 활동과 관련된 질환을 예방하고 치료하는 방법과 무대 복귀를 위한 재활을 연구합니다.','A group of rehabilitation physicians founded the Korean Arts Medicine Association (KAMA) on 4 August 2023. Clinicians, artists, researchers and educators study how to prevent, diagnose and treat conditions that affect artists and how to support their return to performance.')}</p>
  <p>${t('학술대회에서는 공연을 감상한 후, 연주자와 무용수가 겪는 건강 문제를 임상 사례와 연구 결과를 바탕으로 논의합니다. 연세대학교 음악대학, 서울대학교 음악대학과는 음악인의 건강을 위한 연구와 교육에 협력하고 있습니다.','Our conferences bring live performance into discussions of clinical cases and research. We also work with the colleges of music at Yonsei University and Seoul National University on research and education in musicians’ health.')}</p>
  <p class="credit">${t('회장 현정근　 ·　 이사장 이창형','President Jung Keun Hyun　 ·　 Chair Chang-Hyung Lee')}</p>${en?`<p>For inquiries about conferences, research or membership, contact the KAMA office.</p><a class="direct" href="mailto:${mail}">${ic('mail',18)} ${mail}</a>`:''}</div></section>
- <section class="wrap bridge"><div><p class="eyebrow">KAMA</p><h2>${t('대한재활의학회 유관학회','Affiliated with the Korean Academy of Rehabilitation Medicine')}</h2></div><div class="inline">${cta('events',label('events'),'light') }${cta('join',t('회원 가입','Membership'))}</div></section>`;
+ <section class="wrap bridge"><div class="inline">${cta('events',label('events'),'light') }${cta('join',t('회원 가입','Membership'))}</div></section>`;
  const entryFor=x=>x?.kind==='event'?x:item(x?.related);
  const hasProgram=x=>x?.kind==='event'&&Object.hasOwn(archive,x.id);
  const posterSrc=x=>artPath('poster-'+archive[x.id][0]);
